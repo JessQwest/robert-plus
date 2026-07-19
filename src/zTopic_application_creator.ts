@@ -8,7 +8,7 @@ import {
     SERVER_NAME
 } from "./index"
 import {usernameCheck} from "./api"
-import {activeApplications, InProgressApplication, processNewApplication} from "./zTopic_application_management"
+import {ActiveApplications, InProgressApplication, processNewApplication} from "./zTopic_application_management"
 
 
 export const REQ_IGN = "IGN"
@@ -84,16 +84,16 @@ function inputTypeLookup(inputType: string): string {
 
 // looks up an application by the user that is currently being created
 export function lookupApplication(discordId: string, applicationStatus: string = "creating"): InProgressApplication | undefined {
-    if (applicationStatus == "*") return activeApplications.find(item => item.discordId === discordId)
-    return activeApplications.find(item => item.discordId === discordId && item.applicationStatus == applicationStatus)
+    if (applicationStatus == "*") return ActiveApplications.getActiveApplications().find(item => item.discordId === discordId)
+    return ActiveApplications.getActiveApplications().find(item => item.discordId === discordId && item.applicationStatus == applicationStatus)
 }
 
 export function lookupApplicationByMessageSummaryId(messageId: string): InProgressApplication | undefined {
-    return activeApplications.find(item => item.applicationSummaryId === messageId && item.applicationStatus == "active")
+    return ActiveApplications.getActiveApplications().find(item => item.applicationSummaryId === messageId && item.applicationStatus == "active")
 }
 
 export function lookupApplicationByUniqueIdentifier(uniqueIdentifier: string): InProgressApplication | undefined {
-    return activeApplications.find(item => item.uniqueIdentifier === uniqueIdentifier && item.applicationStatus == "active")
+    return ActiveApplications.getActiveApplications().find(item => item.uniqueIdentifier === uniqueIdentifier && item.applicationStatus == "active")
 }
 
 export function dismissApplication(uniqueIdentifier: string): string | null {
@@ -117,7 +117,9 @@ export async function createApplication(user: DiscordJS.User, questionSet: strin
     }
 
     const newApplication = new InProgressApplication(user.id, user.username, questionSet)
-    activeApplications.push(newApplication)
+    let applications = ActiveApplications.getActiveApplications()
+    applications.push(newApplication)
+    ActiveApplications.setActiveApplications(applications)
 
     try {
         const dmSuccess = await dmUserQuestion(user, 0)

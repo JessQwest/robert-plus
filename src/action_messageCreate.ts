@@ -7,7 +7,7 @@ import {
 } from "./index"
 import {debug_messageCreate} from "./debug"
 import {easter_egg_messageCreate} from "./easter_egg"
-import {changeApplicationIGN} from "./zTopic_application_management"
+import {ActiveApplications, changeApplicationIGN} from "./zTopic_application_management"
 import {dmReceived, QUESTION_SET_MAP, QUESTION_SET_SHOP} from "./zTopic_application_creator"
 import {escapeFormatting, hasAdminPerms} from "./utility"
 import {coreProtectLookup} from "./zTopic_coreprotect"
@@ -34,6 +34,29 @@ export async function messageCreate(client: Client, message: DiscordJS.Message) 
     // generate player report
     if (message.content.startsWith("generateplayerreport") && hasAdminPerms(message.member?.id)) {
         await generatePlayerReport(message.channel)
+        return
+    }
+
+    // list off all the active applications
+    if (message.content.startsWith("applicationstatus") && hasAdminPerms(message.member?.id)) {
+        for (const application of ActiveApplications.getActiveApplications()) {
+            console.log(`Application: ${application.uniqueIdentifier} - ${application.applicationStatus}`)
+            await message.channel.send(escapeFormatting(JSON.stringify(application)))
+        }
+        return
+    }
+
+    // flush the active application cache and reload from db
+    if (message.content.startsWith("flushapplicationcache") && hasAdminPerms(message.member?.id)) {
+        ActiveApplications.flushApplicationCache()
+        await message.channel.send("flushed application cache success")
+        return
+    }
+
+    // delete all current applications
+    if (message.content.startsWith("deleteallapplications") && hasAdminPerms(message.member?.id)) {
+        ActiveApplications.deleteAllApplications()
+        await message.channel.send("delete all applications success")
         return
     }
 

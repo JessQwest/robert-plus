@@ -10,7 +10,7 @@ import {
     staffReactThreshold,
     YES_EMOJI_ID
 } from "./index"
-import {unescapeFormatting} from "./utility"
+import {escapeFormatting, unescapeFormatting} from "./utility"
 import {
     InProgressApplication,
     postRegularRejectButtons,
@@ -84,7 +84,7 @@ export async function messageReactionAdd(client: Client, reaction: MessageReacti
                             .setStyle('PRIMARY'),
                     )
                 await reaction.message.channel.send({
-                    content: `${mcUsername} has received enough votes to be accepted. Click the button to accept`,
+                    content: `${escapeFormatting(mcUsername)} has received enough votes to be accepted. Click the button to accept`,
                     components: [acceptButton]
                 })
             } else if (questionSet == QUESTION_SET_SHOP) {

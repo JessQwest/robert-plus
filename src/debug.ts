@@ -3,7 +3,7 @@ import {containsRulePhrase, getDiscordDisplayName, unescapeFormatting, verifyUse
 import {MessageEmbed, TextChannel} from "discord.js"
 import * as DiscordJS from "discord.js"
 import {
-    activeApplications,
+    ActiveApplications,
     InProgressApplication,
     postApplicationHistory,
 } from "./zTopic_application_management"
@@ -114,7 +114,7 @@ export async function debug_messageCreate(message: DiscordJS.Message) {
         application.answers = [
             "_pizza_",
             "16",
-            "THIS IS A JESS TEST APPLICATION! my friends are in it :D",
+            `THIS IS A JESS TEST APPLICATION! my "friends" are in it :D`,
             "having fun :>",
             "video gaming B)",
             "n/a",
@@ -122,7 +122,9 @@ export async function debug_messageCreate(message: DiscordJS.Message) {
             "yee",
             "( ’-’)"
         ]
+        let activeApplications = ActiveApplications.getActiveApplications()
         activeApplications.push(application)
+        ActiveApplications.setActiveApplications(activeApplications)
         await buttonPostApplication(message.author)
     }
 

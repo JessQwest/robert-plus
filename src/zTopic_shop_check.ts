@@ -1,7 +1,7 @@
 import {MessageActionRow, MessageButton, MessageEmbed, TextBasedChannel, User} from "discord.js"
 import {escapeFormatting, formatListOfStrings} from "./utility"
 import {con, YES_EMOJI} from "./index"
-import {activeApplications, rebuildShopMessage} from "./zTopic_application_management"
+import {rebuildShopMessage} from "./zTopic_application_management"
 import {writeData} from "./data_persistence"
 
 export const STOCK_INSTOCK = "In stock"

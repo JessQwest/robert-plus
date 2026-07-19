@@ -10,7 +10,6 @@ import {
     MUSEUM_ROLE_ID
 } from "./index"
 import {TextChannel} from "discord.js"
-import {activeApplications} from "./zTopic_application_management"
 import {escapeFormatting} from "./utility"
 import {
     QUESTION_SET_APPLICATION,
@@ -18,6 +17,7 @@ import {
     VISIBILITY_ALL_UNIQUE_IDENTIFIER
 } from "./zTopic_application_creator"
 import * as DiscordJS from "discord.js"
+import {ActiveApplications} from "./zTopic_application_management"
 
 export async function hourlyHousekeepTask() {
     await postApplicationVotingReminder()
@@ -36,9 +36,12 @@ async function postApplicationVotingReminder() {
         return
     }
 
-    const applicationsForReminder = activeApplications.filter(a => a.applicationStatus == "active")
+    const applications = ActiveApplications.getActiveApplications()
+    let hasModification = false
 
-    for (const application of applicationsForReminder) {
+    for (const application of applications) {
+        // check if application is active
+        if (application.applicationStatus != "active") continue
         // check if it has been enough time to send a reminder
         const currentTime = new Date().getTime()
         const timeDifferenceMilliseconds = currentTime - application.lastNotificationDatetime.getTime()
@@ -104,8 +107,11 @@ async function postApplicationVotingReminder() {
 
             application.lastNotificationDatetime = new Date()
             application.remindedCount++
+            hasModification = true
         }
     }
+
+    if (hasModification) ActiveApplications.setActiveApplications(applications)
 }
 
 

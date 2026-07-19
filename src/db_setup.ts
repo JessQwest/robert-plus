@@ -31,7 +31,7 @@ export function setupDatabaseTables() {
         console.log(`shop table created if not exists`)
     })
 
-    con.query('CREATE TABLE IF NOT EXISTS `data` (`datakey` VARCHAR(30) NOT NULL, `datavalue` VARCHAR(4000) NOT NULL, PRIMARY KEY (`datakey`))', function (err: any, result: any, fields: any) {
+    con.query('CREATE TABLE IF NOT EXISTS `data` (`datakey` VARCHAR(30) NOT NULL, `datavalue` MEDIUMTEXT NOT NULL, PRIMARY KEY (`datakey`))', function (err: any, result: any, fields: any) {
         if (err) throw err
         console.log(`data table created if not exists`)
     })

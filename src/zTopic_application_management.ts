@@ -43,7 +43,7 @@ import {
     VISIBILITY_REVIEW_ONLY
 } from "./zTopic_application_creator"
 import {STOCK_INSTOCK, STOCK_OUTOFSTOCK, STOCK_OUTOFSTOCK7D, STOCK_SERVICE} from "./zTopic_shop_check"
-import {readData} from "./data_persistence"
+import {readData, writeData} from "./data_persistence"
 
 export const applicationStatusDictionary: Record<string, string> = {
     'accept': 'Application Accepted',
@@ -55,21 +55,103 @@ export const applicationStatusDictionary: Record<string, string> = {
     'dismissed': 'Dismissed by staff'
 }
 
-export var activeApplications: InProgressApplication[] = []
+export class ActiveApplications {
+    private static activeApplications: InProgressApplication[] | undefined
+
+    static setActiveApplications(applications: InProgressApplication[]) {
+        this.activeApplications = applications
+        writeData("activeApplications", JSON.stringify(this.activeApplications))
+    }
+
+    static getActiveApplications(): InProgressApplication[] {
+        if (this.activeApplications !== undefined) return this.activeApplications
+        else {
+            readData("activeApplications").then(applications => {
+                if (applications == null) {
+                    this.activeApplications = []
+                    return this.activeApplications
+                }
+                this.activeApplications = JSON.parse(applications)
+                if (this.activeApplications !== undefined) return this.activeApplications
+            }).catch(e => {
+                console.log("Error in reading active applications (jx0075)")
+                return []
+            })
+            return []
+        }
+    }
+
+    static flushApplicationCache() {
+        this.activeApplications = undefined
+    }
+
+    static deleteAllApplications() {
+        this.activeApplications = []
+        writeData("activeApplications", JSON.stringify(this.activeApplications))
+    }
+}
 
 export class InProgressApplication {
-    public discordId: string // ID of application creator
-    public discordUsername: string // discord username of application creator
-    public uniqueIdentifier: string = "" // minecraft username or random uuid for shops
-    public applicationMessageId : string = "" // id of message that contains the full application
-    public applicationMessageUrl: string = "" // url link to the message with the full application
-    public applicationSummaryId: string = "" // id of message with the application summary
-    public applicationSummaryUrl: string = "" // url link to the application summary
-    public startTimestamp: number // the time that the application was created
-    public submittedTimestamp: number = 0 // the time the application was submitted
-    public currentQuestionNo: number = 0 // which question number the applicant is currently working on
-    public questionSet: string // what set of questions this application pertains to
-    public answers: string[] = [] // the answers to the questions in the application
+    private _discordId: string // ID of application creator
+    private _discordUsername: string // discord username of application creator
+    private _uniqueIdentifier: string = "" // minecraft username or random uuid for shops
+    private _applicationMessageId : string = "" // id of message that contains the full application
+    private _applicationMessageUrl: string = "" // url link to the message with the full application
+    private _applicationSummaryId: string = "" // id of message with the application summary
+    private _applicationSummaryUrl: string = "" // url link to the application summary
+    private _startTimestamp: number // the time that the application was created
+    private _submittedTimestamp: number = 0 // the time the application was submitted
+    private _currentQuestionNo: number = 0 // which question number the applicant is currently working on
+    private _questionSet: string // what set of questions this application pertains to
+    private _answers: string[] = [] // the answers to the questions in the application
+
+    get discordId(): string {
+        return this._discordId;
+    }
+
+    get discordUsername(): string {
+        return this._discordUsername;
+    }
+
+    get uniqueIdentifier(): string {
+        return this._uniqueIdentifier;
+    }
+
+    get applicationMessageId(): string {
+        return this._applicationMessageId;
+    }
+
+    get applicationMessageUrl(): string {
+        return this._applicationMessageUrl;
+    }
+
+    get applicationSummaryId(): string {
+        return this._applicationSummaryId;
+    }
+
+    get applicationSummaryUrl(): string {
+        return this._applicationSummaryUrl;
+    }
+
+    get startTimestamp(): number {
+        return this._startTimestamp;
+    }
+
+    get submittedTimestamp(): number {
+        return this._submittedTimestamp;
+    }
+
+    get currentQuestionNo(): number {
+        return this._currentQuestionNo;
+    }
+
+    get questionSet(): string {
+        return this._questionSet;
+    }
+
+    get answers(): string[] {
+        return this._answers;
+    }
 
     // APPLICATION STATUSES
     // creating - The applicant is currently creating the application
@@ -81,12 +163,12 @@ export class InProgressApplication {
     public lastNotificationDatetime: Date = new Date() // the last time staff has been reminded to serve this application
     public remindedCount: number = 0 // how many times staff has been reminded to serve this application
     constructor(discordId: string, discordUsername: string, questionSet: string) {
-        this.discordId = discordId
-        this.discordUsername = discordUsername
-        this.startTimestamp = Date.now()
-        this.currentQuestionNo = 0
-        this.questionSet = questionSet
-        this.answers = []
+        this._discordId = discordId
+        this._discordUsername = discordUsername
+        this._startTimestamp = Date.now()
+        this._currentQuestionNo = 0
+        this._questionSet = questionSet
+        this._answers = []
         for (let i = 0; i < this.getQuestionSet().length; i++) {
             this.answers.push('')
         }
@@ -387,11 +469,11 @@ export async function postApplicationHistory(messageChannel: TextChannel, discor
 }
 
 export async function removeActiveApplication(applicationMessageId: string) {
-    activeApplications = activeApplications.filter(application => application.applicationMessageId != applicationMessageId)
+    ActiveApplications.setActiveApplications(ActiveApplications.getActiveApplications().filter(application => application.applicationMessageId != applicationMessageId))
 }
 
 export async function removeActiveApplicationByUniqueIdentifier(uniqueIdentifier: string) {
-    activeApplications = activeApplications.filter(application => application.uniqueIdentifier != uniqueIdentifier)
+    ActiveApplications.setActiveApplications(ActiveApplications.getActiveApplications().filter(application => application.uniqueIdentifier != uniqueIdentifier))
 }
 
 export async function changeApplicationIGN(message: DiscordJS.Message) {

@@ -7,7 +7,7 @@ import {MessageEmbed} from "discord.js"
 export const USERNAME_API = "https://api.minecraftservices.com/minecraft/profile/lookup/name/"
 
 // given the minecraft username, gets the uuid for that username
-export async function nameToUuid(username: String | null): Promise<string>{
+export async function/ nameToUuid(username: String | null): Promise<string>{
     if (username == null) return ""
     if (!verifyUsernameInput(username)) {
         console.log(`Invalid username entered (${username}) (jx0038)`)
